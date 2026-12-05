@@ -1,5 +1,5 @@
 // Caderninho — service worker: app abre sem internet; dados ficam no cache do Firestore.
-const VERSAO = 'caderninho-v2';
+const VERSAO = 'caderninho-v3';
 const APP = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -400,7 +400,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (k === hojeK && hoje.getDate() <= VENCE) return 'fechada';
     return 'vencida';
   }
-  const padraoK = abertaK; // faturas anteriores à aberta são consideradas passadas
+  // A fatura que já fechou continua sendo a atual até o vencimento (dia 11): ainda está a pagar.
+  const padraoK = statusDe(abertaK - 1) === 'fechada' ? abertaK - 1 : abertaK;
 
   const brl = c => (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
   const compacto = c => !c ? '' : c >= 1000000 ? (c/100000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mil' : Math.round(c/100).toLocaleString('pt-BR');
@@ -535,7 +536,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
           : '<span class="vazio-mark"></span>') + '</span>' +
         '<span class="mes">' + MESC[m-1] + '</span>' +
         '<span class="ano">' + (m === 1 || k === ks[0] ? y : '') + '</span>' +
-        '<span class="pagar">' + (k === padraoK ? 'atual' : '') + '</span>';
+        '<span class="pagar">' + (k === padraoK ? (statusDe(k) === 'fechada' ? 'a pagar' : 'atual') : '') + '</span>';
       b.onclick = () => { selK = k; render(); };
       meses.appendChild(b);
     }

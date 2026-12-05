@@ -183,6 +183,8 @@ button.log:hover{background:var(--accent-soft)}
 .tag.criou{background:var(--accent-soft);color:var(--accent)}
 .tag.editou{background:var(--warn-soft);color:var(--warn)}
 .tag.excluiu{background:var(--line);color:var(--danger)}
+.tag.recebeu{background:var(--accent-soft);color:var(--accent)}
+.tag.estornou{background:var(--line);color:var(--danger)}
 .log .t{font-weight:700;min-width:0;overflow-wrap:anywhere}
 .log .q{font-size:.85rem;color:var(--muted)}
 .log .m{font-size:.88rem;min-width:0;overflow-wrap:anywhere}
@@ -218,6 +220,32 @@ button.log:hover{background:var(--accent-soft)}
 }
 @media (hover:none){.item:hover,button.log:hover{background:none}.item:active,button.log:active{background:var(--accent-soft)}}
 @media (prefers-reduced-motion: no-preference){.folha{animation:sobe .22s ease-out}@keyframes sobe{from{transform:translateY(30px);opacity:.6}}}
+/* Pagamentos da fatura */
+.pagto{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pagto-linha{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pagto-linha span{color:var(--muted);font-size:.92rem}
+.pagto-linha b{font-family:var(--f-display);font-size:1.2rem;font-variant-numeric:tabular-nums}
+.pagto-linha b.falta{color:var(--warn)}
+.pagto-linha b.ok{color:var(--accent)}
+.pagto-barra{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.pagto-barra i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .3s}
+.pagto-lista{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.pagto-lista:empty{display:none}
+.pg-item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pg-item .d{font-weight:700;font-variant-numeric:tabular-nums}
+.pg-item .s{font-size:.82rem;color:var(--muted);grid-column:1;min-width:0;overflow-wrap:anywhere}
+.pg-item button{grid-row:1/span 2;grid-column:2;border:1.5px solid var(--line);background:none;border-radius:99px;padding:5px 11px;font-size:.8rem;font-weight:700;color:var(--danger)}
+.pagto .btn{padding:12px}
+/* Filtro C6 */
+.filtro{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:3px}
+.filtro button{border:0;background:none;padding:8px;border-radius:9px;font-weight:700;font-size:.88rem;color:var(--muted)}
+.filtro button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.filtro-tot{margin:0;font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.filtro-tot b{color:var(--fg);font-family:var(--f-display);font-variant-numeric:tabular-nums}
+.selo{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#1F1F1F;color:#F5C518;font-size:.7rem;font-weight:800;letter-spacing:.03em;vertical-align:2px}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent);margin:0}
+.check small{font-weight:400;color:var(--muted);margin-left:auto}
 .trava-box img{width:72px;height:72px;border-radius:18px;margin:0 auto}
 .btn.google{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .sair{background:none;border:0;padding:0;color:var(--muted);font-size:.8rem;text-decoration:underline;cursor:pointer}
@@ -257,6 +285,14 @@ button.log:hover{background:var(--accent-soft)}
     <p id="hero-sub">Carregando as compras…</p>
   </section>
 
+  <section class="pagto" id="pagto" hidden aria-label="Pagamento da fatura">
+    <div class="pagto-linha"><span>Já recebido</span><b id="pg-recebido">R$ 0,00</b></div>
+    <div class="pagto-barra"><i id="pg-barra" style="width:0%"></i></div>
+    <div class="pagto-linha"><span id="pg-falta-rot">Falta para quitar</span><b class="falta" id="pg-falta">R$ 0,00</b></div>
+    <div class="pagto-lista" id="pg-lista"></div>
+    <button class="btn sec" type="button" id="pg-novo">+ Registrar valor recebido</button>
+  </section>
+
   <div class="comp" id="comp" hidden>
     <div class="comp-barra" id="comp-barra"></div>
     <div class="comp-leg" id="comp-leg"></div>
@@ -270,6 +306,8 @@ button.log:hover{background:var(--accent-soft)}
 
   <section class="bloco">
     <div class="bloco-head"><h2 id="lista-titulo">Compras nesta fatura</h2><span class="eyebrow" id="lista-qtd"></span></div>
+    <div class="filtro" role="group" aria-label="Filtrar por C6"><button type="button" data-f="todas" aria-pressed="true">Todas</button><button type="button" data-f="c6" aria-pressed="false">Só C6</button><button type="button" data-f="resto" aria-pressed="false">Sem C6</button></div>
+    <p class="filtro-tot" id="filtro-tot"></p>
     <div class="lista" id="lista"><div class="vazio">Carregando…</div></div>
   </section>
   </div>
@@ -281,6 +319,7 @@ button.log:hover{background:var(--accent-soft)}
       <div class="kpi"><span>Parcelas por mês agora</span><b id="kpi-mes">R$ 0,00</b></div>
       <div class="kpi"><span>Última parcela</span><b id="kpi-fim">—</b></div>
     </div>
+    <div class="filtro" role="group" aria-label="Filtrar por C6"><button type="button" data-f="todas" aria-pressed="true">Todas</button><button type="button" data-f="c6" aria-pressed="false">Só C6</button><button type="button" data-f="resto" aria-pressed="false">Sem C6</button></div>
     <div class="lista" id="parcelados"></div>
     <div class="total-geral"><span>Total que ainda falta pagar</span><b class="num" id="total-geral">R$ 0,00</b></div>
   </section>
@@ -320,12 +359,29 @@ button.log:hover{background:var(--accent-soft)}
 <div class="fab" id="fab" hidden><button class="btn" id="btn-novo" type="button"><span aria-hidden="true">+</span> Lançar compra</button></div>
 <nav class="abas" id="abas" role="tablist" aria-label="Seções" hidden><button type="button" role="tab" id="tab-fatura" data-tab="fatura" aria-selected="true" aria-controls="p-fatura"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Fatura</span></button><button type="button" role="tab" id="tab-parcelados" data-tab="parcelados" aria-selected="false" aria-controls="p-parcelados"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Parcelados</span></button><button type="button" role="tab" id="tab-admin" data-tab="admin" aria-selected="false" aria-controls="p-admin" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c1.9.8 3 2.9 3 6"/></svg><span>Acessos</span></button></nav>
 
+<div class="veu" id="veu-pg" hidden>
+  <form class="folha" id="form-pg" novalidate>
+    <div class="folha-head"><h2>Valor recebido</h2><button type="button" class="x" id="pg-fechar" aria-label="Fechar">×</button></div>
+    <p class="dica" id="pg-qual" style="margin:0;color:var(--muted)"></p>
+    <div class="campo"><label for="pg-valor">Quanto foi recebido</label>
+      <div class="dinheiro"><span>R$</span><input id="pg-valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+      <button type="button" class="btn sec" id="pg-tudo" style="padding:10px">Usar o valor que falta</button>
+    </div>
+    <div class="campo"><label for="pg-obs">Observação (opcional)</label>
+      <input id="pg-obs" autocomplete="off" maxlength="80" placeholder="Ex.: Pix, dinheiro"></div>
+    <p class="erro" id="pg-erro" hidden></p>
+    <button class="btn" type="submit" id="pg-salvar">Salvar</button>
+  </form>
+</div>
+
 <div class="veu" id="veu" hidden>
   <form class="folha" id="form" novalidate>
     <div class="folha-head"><h2 id="form-titulo">Nova compra</h2><button type="button" class="x" id="fechar" aria-label="Fechar">×</button></div>
 
     <div class="campo"><label for="f-desc">O que comprou</label>
       <input id="f-desc" autocomplete="off" placeholder="Ex.: Farmácia, Mercado, Sapato" maxlength="80"></div>
+
+    <label class="check" for="f-c6"><input type="checkbox" id="f-c6"> Compra C6 <small>marca com o selo C6</small></label>
 
     <div class="campo"><label for="f-valor" id="lbl-valor">Valor total da compra</label>
       <div class="seg" id="seg-modo" role="group" aria-label="O que você vai digitar">
@@ -441,6 +497,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   let podeEscrever = true;
   let meId = null, meuNome = '', souDono = false;
   let logsLista = [];
+  let pagamentos = [];
+  let filtro = 'todas';
+  const passaFiltro = c => filtro === 'todas' || (filtro === 'c6' ? !!c.c6 : !c.c6);
   const nomes = new Map();   // e-mail -> nome
 
   // ---------- Pessoas ----------
@@ -457,11 +516,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (a.totalCentavos !== b.totalCentavos) out.push('Valor: R$ ' + brl(a.totalCentavos|0) + ' → R$ ' + brl(b.totalCentavos|0));
     if (a.parcelas !== b.parcelas) out.push('Parcelas: ' + a.parcelas + 'x → ' + b.parcelas + 'x');
     if (faturaDe(a) !== faturaDe(b)) out.push('Fatura: ' + nomeFatura(faturaDe(a)) + ' → ' + nomeFatura(faturaDe(b)));
+    if (!!a.c6 !== !!b.c6) out.push(b.c6 ? 'Marcada como C6' : 'Desmarcada de C6');
     return out.length ? out.join(' · ') : 'Sem mudanças nos valores';
   }
   async function registrar(acao, compraId, antes, depois){
     if (!meId) return;
-    const so = c => c ? { descricao: c.descricao, totalCentavos: c.totalCentavos, parcelas: c.parcelas, fatura: kStr(faturaDe(c)) } : null;
+    const so = c => c ? { descricao: c.descricao, totalCentavos: c.totalCentavos, parcelas: c.parcelas, fatura: kStr(faturaDe(c)), c6: !!c.c6 } : null;
     try {
       await addDoc(collection(fs, 'logs'), { acao, compraId, descricao: (depois || antes).descricao, por: meId, porNome: meuNome, em: Date.now(), antes: so(antes), depois: so(depois) });
     } catch(_) {}
@@ -479,11 +539,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       const row = document.createElement(atual ? 'button' : 'div'); row.className = 'log';
       if (atual) { row.type = 'button'; row.onclick = () => abrirForm(atual); row.title = 'Abrir para editar'; }
       const tag = document.createElement('span'); tag.className = 'tag ' + l.acao;
-      tag.textContent = { criou:'Novo', editou:'Editou', excluiu:'Excluiu' }[l.acao] || l.acao;
+      tag.textContent = { criou:'Novo', editou:'Editou', excluiu:'Excluiu', recebeu:'Recebido', estornou:'Removido' }[l.acao] || l.acao;
       const t = document.createElement('span'); t.className = 't'; t.textContent = l.descricao || 'Compra';
       const q = document.createElement('span'); q.className = 'q'; q.textContent = nomeDe(l.por) + ' · ' + quando(l.em);
       const m = document.createElement('span'); m.className = 'm';
-      m.textContent = l.acao === 'editou' ? diferencas(l.antes, l.depois) : resumoCompra(l.depois || l.antes);
+      m.textContent = (l.acao === 'recebeu' || l.acao === 'estornou') ? 'R$ ' + brl(l.valor|0) + ' · fatura de ' + nomeFatura(keyOf(+String(l.fatura).slice(0,4), +String(l.fatura).slice(5,7))) + (l.obs ? ' · ' + l.obs : '')
+        : l.acao === 'editou' ? diferencas(l.antes, l.depois) : resumoCompra(l.depois || l.antes);
       row.append(tag, t, q, m);
       box.appendChild(row);
     }
@@ -556,8 +617,34 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     // Herói
     const st = statusDe(selK), {y,m} = ym(selK);
     const rot = { aberta:'Fatura aberta', fechada:'Fatura fechada · a pagar', prevista:'Previsão', vencida:'Já venceu' }[st];
-    $('hero-status').className = 'pill ' + st;
-    $('hero-status').textContent = rot;
+    const totalSel = soma(selK);
+    const pgsSel = pagamentos.filter(p => p.fatura === kStr(selK)).sort((a,b) => (a.em||0) - (b.em||0));
+    const recebido = pgsSel.reduce((a,p) => a + (p.valorCentavos|0), 0);
+    const quitada = totalSel > 0 && recebido >= totalSel;
+    $('hero-status').className = 'pill ' + (quitada ? 'aberta' : st);
+    $('hero-status').textContent = quitada ? 'Fatura quitada' : rot;
+    $('pagto').hidden = !carregado || (!totalSel && !recebido);
+    $('pg-recebido').textContent = 'R$ ' + brl(recebido);
+    $('pg-barra').style.width = (totalSel ? Math.min(100, recebido / totalSel * 100) : 0) + '%';
+    if (recebido > totalSel) { $('pg-falta-rot').textContent = 'Recebido a mais'; $('pg-falta').textContent = 'R$ ' + brl(recebido - totalSel); $('pg-falta').className = 'ok'; }
+    else if (quitada) { $('pg-falta-rot').textContent = 'Falta para quitar'; $('pg-falta').textContent = 'Quitada'; $('pg-falta').className = 'ok'; }
+    else { $('pg-falta-rot').textContent = 'Falta para quitar'; $('pg-falta').textContent = 'R$ ' + brl(totalSel - recebido); $('pg-falta').className = 'falta'; }
+    const pgl = $('pg-lista'); pgl.innerHTML = '';
+    for (const pg of pgsSel) {
+      const row = document.createElement('div'); row.className = 'pg-item';
+      const d = document.createElement('span'); d.className = 'd'; d.textContent = 'R$ ' + brl(pg.valorCentavos|0);
+      const s2 = document.createElement('span'); s2.className = 's'; s2.textContent = quando(pg.em).replace(' às ', ' · ') + (pg.por ? ' · ' + nomeDe(pg.por) : '') + (pg.obs ? ' · ' + pg.obs : '');
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Remover';
+      b.onclick = async () => {
+        if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Confirmar'; return; }
+        b.disabled = true;
+        try { const g = deleteDoc(doc(fs, 'pagamentos', pg.id)); if (navigator.onLine) await g; registrarPagamento('estornou', pg); }
+        catch(_) { b.disabled = false; b.textContent = 'Tentar de novo'; }
+      };
+      row.append(d, s2, b); pgl.appendChild(row);
+    }
+    $('pg-novo').hidden = quitada && recebido >= totalSel && !podeEscrever;
+    render.faltaSel = Math.max(0, totalSel - recebido);
     $('hero-valor').innerHTML = '<small>R$</small>' + brl(soma(selK));
     const fechaK = selK; // fecha dia 4 do próprio mês de vencimento
     const vence = 'vence ' + pad(VENCE) + '/' + pad(m) + '/' + y;
@@ -565,17 +652,22 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     $('hero-sub').textContent = carregado ? sub : 'Carregando as compras…';
 
     // Lista da fatura
-    const itens = (porFatura.get(selK)||[]).slice().sort((a,b)=> (b.c.criadoEm||0) - (a.c.criadoEm||0));
+    const todosItens = (porFatura.get(selK)||[]);
+    const somaC6 = todosItens.filter(i => i.c.c6).reduce((a,i)=>a+i.valor,0), somaResto = totalSel - somaC6;
+    $('filtro-tot').innerHTML = carregado && totalSel ? '<span>Só C6 <b>R$ ' + brl(somaC6) + '</b></span><span>Sem C6 <b>R$ ' + brl(somaResto) + '</b></span>' : '';
+    const itens = todosItens.filter(i => passaFiltro(i.c)).sort((a,b)=> (b.c.criadoEm||0) - (a.c.criadoEm||0));
     $('lista-titulo').textContent = 'Compras na fatura de ' + nomeMes(selK);
     $('lista-qtd').textContent = itens.length ? itens.length + (itens.length === 1 ? ' item' : ' itens') : '';
     const lista = $('lista'); lista.innerHTML = '';
     if (!carregado) lista.innerHTML = '<div class="vazio">Carregando…</div>';
+    else if (!itens.length && todosItens.length) lista.innerHTML = '<div class="vazio"><strong>Nada neste filtro</strong>' + (filtro === 'c6' ? 'Nenhuma compra C6 nesta fatura.' : 'Todas as compras desta fatura são C6.') + '</div>';
     else if (!itens.length) lista.innerHTML = compras.length
       ? '<div class="vazio"><strong>Nada nesta fatura</strong>Nenhuma compra ou parcela cai em ' + nomeMes(selK) + '.</div>'
       : '<div class="vazio"><strong>Nenhuma compra lançada ainda</strong>Toque em “Lançar compra” sempre que usar o cartão. As parcelas aparecem sozinhas nos próximos meses.</div>';
     for (const it of itens) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'item';
       const d = document.createElement('span'); d.className = 'd'; d.textContent = it.c.descricao;
+      if (it.c.c6) d.appendChild(Object.assign(document.createElement('span'), { className: 'selo', textContent: 'C6' }));
       const s = document.createElement('span'); s.className = 's';
       s.textContent = (it.n > 1 ? 'Parcela ' + it.idx + ' de ' + it.n : 'À vista') + (it.c.criadoPor ? ' · por ' + nomeDe(it.c.criadoPor) : '');
       const a = document.createElement('span'); a.className = 'a num'; a.textContent = 'R$ ' + brl(it.valor);
@@ -590,12 +682,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     const andamento = [];
     for (const c of compras) {
       const ps = parcelasDe(c), resta = ps.filter(p => p.k >= padraoK);
-      totalFalta += resta.reduce((a,b)=>a+b.valor,0);
-      if (c.parcelas > 1 && resta.length) andamento.push({ c, ps, resta });
+      if (passaFiltro(c)) totalFalta += resta.reduce((a,b)=>a+b.valor,0);
+      if (c.parcelas > 1 && resta.length && passaFiltro(c)) andamento.push({ c, ps, resta });
     }
     andamento.sort((a,b) => a.resta[a.resta.length-1].k - b.resta[b.resta.length-1].k);
     if (!carregado) par.innerHTML = '<div class="vazio">Carregando…</div>';
-    else if (!andamento.length) par.innerHTML = '<div class="vazio">Nenhuma compra parcelada em aberto.</div>';
+    else if (!andamento.length) par.innerHTML = '<div class="vazio">' + (filtro === 'todas' ? 'Nenhuma compra parcelada em aberto.' : 'Nenhum parcelado em aberto neste filtro.') + '</div>';
     let parcMes = 0, fimK = null;
     for (const x of andamento) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'item';
@@ -606,6 +698,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       if (agora) parcMes += agora.valor;
       if (fimK === null || ultima > fimK) fimK = ultima;
       const d = document.createElement('span'); d.className = 'd'; d.textContent = x.c.descricao;
+      if (x.c.c6) d.appendChild(Object.assign(document.createElement('span'), { className: 'selo', textContent: 'C6' }));
       const s = document.createElement('span'); s.className = 's';
       s.textContent = x.c.parcelas + 'x de R$ ' + brl(x.ps[x.ps.length-1].valor) + (x.c.criadoPor ? ' · por ' + nomeDe(x.c.criadoPor) : '');
       const a = document.createElement('span'); a.className = 'a num'; a.textContent = 'R$ ' + brl(falta);
@@ -705,6 +798,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     editando = c || null; confirmarExclusao = false;
     $('form-titulo').textContent = c ? 'Editar compra' : 'Nova compra';
     $('f-desc').value = c ? c.descricao : '';
+    $('f-c6').checked = !!(c && c.c6);
     montarFaturas(c ? faturaDe(c) : abertaK);
     nParc = c ? c.parcelas : 1;
     setModo('total');
@@ -724,7 +818,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   function fecharForm(){ $('veu').hidden = true; editando = null; }
   $('fechar').onclick = fecharForm;
   $('veu').addEventListener('click', e => { if (e.target === $('veu')) fecharForm(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('veu').hidden) fecharForm(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('veu').hidden) fecharForm(); $('veu-pg').hidden = true; } });
   $('btn-novo').onclick = () => abrirForm(null);
 
   function erroForm(msg){ $('form-erro').textContent = msg; $('form-erro').hidden = false; }
@@ -743,7 +837,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (!totalCentavos) return erroForm('Digite o valor da compra.');
     if (!fk) return erroForm('Escolha a fatura da primeira parcela.');
     const agora = Date.now(), antes = editando;
-    const corpo = { descricao, totalCentavos, parcelas: nParc, fatura,
+    const corpo = { descricao, totalCentavos, parcelas: nParc, fatura, c6: $('f-c6').checked,
       criadoEm: antes ? (antes.criadoEm || agora) : agora,
       criadoPor: antes ? (antes.criadoPor || null) : meId,
       criadoPorNome: antes ? (antes.criadoPorNome || '') : meuNome };
@@ -772,6 +866,42 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   function aplicarPermissao(){ $('btn-novo').hidden = !podeEscrever; }
   function aviso(msg){ $('aviso').textContent = msg; $('aviso').hidden = !msg; }
+
+  // ---------- Pagamentos ----------
+  async function registrarPagamento(acao, pg){
+    try { await addDoc(collection(fs, 'logs'), { acao, descricao: 'Pagamento da fatura', valor: pg.valorCentavos|0, fatura: pg.fatura, obs: pg.obs || '', por: meId, porNome: meuNome, em: Date.now() }); } catch(_) {}
+  }
+  for (const box of document.querySelectorAll('.filtro')) box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-f]'); if (!b) return;
+    filtro = b.dataset.f;
+    for (const x of document.querySelectorAll('.filtro button')) x.setAttribute('aria-pressed', String(x.dataset.f === filtro));
+    render();
+  });
+  $('pg-novo').onclick = () => {
+    $('pg-qual').textContent = 'Fatura de ' + nomeFatura(selK) + ' · falta R$ ' + brl(render.faltaSel || 0);
+    $('pg-valor').value = ''; $('pg-obs').value = ''; $('pg-erro').hidden = true;
+    $('veu-pg').hidden = false; setTimeout(() => $('pg-valor').focus(), 50);
+  };
+  $('pg-tudo').onclick = () => { $('pg-valor').value = render.faltaSel ? brl(render.faltaSel) : ''; };
+  $('pg-fechar').onclick = () => { $('veu-pg').hidden = true; };
+  $('veu-pg').addEventListener('click', e => { if (e.target === $('veu-pg')) $('veu-pg').hidden = true; });
+  $('pg-valor').oninput = () => digitarValor($('pg-valor'));
+  $('pg-valor').onfocus = () => { $('pg-valor').value = $('pg-valor').value.replace(/\./g,''); };
+  $('pg-valor').onblur = () => { const c = lerValor($('pg-valor').value); $('pg-valor').value = c ? brl(c) : ''; };
+  $('form-pg').addEventListener('submit', async e => {
+    e.preventDefault();
+    const valorCentavos = lerValor($('pg-valor').value);
+    if (!valorCentavos) { $('pg-erro').textContent = 'Digite o valor recebido.'; $('pg-erro').hidden = false; return; }
+    const pg = { fatura: kStr(selK), valorCentavos, obs: $('pg-obs').value.trim(), por: meId, porNome: meuNome, em: Date.now() };
+    $('pg-salvar').disabled = true;
+    try {
+      const g = addDoc(collection(fs, 'pagamentos'), pg);
+      if (navigator.onLine) await g; else g.catch(() => {});
+      registrarPagamento('recebeu', pg);
+      $('veu-pg').hidden = true;
+    } catch(err) { $('pg-erro').textContent = msgErro(err); $('pg-erro').hidden = false; }
+    finally { $('pg-salvar').disabled = false; }
+  });
 
   // ---------- Acesso ----------
   function travaMsg(msg, entrar, outra){
@@ -883,6 +1013,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     let salva = 'fatura'; try { salva = localStorage.getItem('caderninho-aba') || 'fatura'; } catch(_) {}
     irPara(salva, false);
     const timer = setTimeout(() => { $('sync').textContent = 'Sem resposta'; aviso('Não consegui buscar as compras ainda. Verifique a internet; o app tenta de novo sozinho.'); }, 10000);
+    onSnapshot(collection(fs, 'pagamentos'), snap => { pagamentos = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, () => {});
     onSnapshot(collection(fs, 'compras'), { includeMetadataChanges: true }, snap => {
       compras = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .filter(c => typeof c.descricao === 'string' && ((typeof c.fatura === 'string' && /^\d{4}-\d{2}$/.test(c.fatura)) || (typeof c.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.data))));
